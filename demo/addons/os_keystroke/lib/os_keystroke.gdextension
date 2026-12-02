@@ -1,0 +1,19 @@
+[configuration]
+
+entry_symbol = "initialize_extension"
+compatibility_minimum = "4.4"
+reloadable = true
+
+[libraries]
+
+linux.debug.x86_64 = "linux/libos_keystroke.linux.template_debug.x86_64.so"
+linux.release.x86_64 = "linux/libos_keystroke.linux.template_release.x86_64.so"
+
+windows.debug.x86_64 = "windows/libos_keystroke.windows.template_debug.x86_64.dll"
+windows.release.x86_64 = "windows/libos_keystroke.windows.template_release.x86_64.dll"
+
+[dependencies]
+linux = {
+	"linux/libxcb-xinput.so.0": "",
+	"linux/libxcb-keysyms.so.1": "",
+}
