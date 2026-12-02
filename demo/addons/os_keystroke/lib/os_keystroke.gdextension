@@ -13,7 +13,12 @@ windows.debug.x86_64 = "windows/libos_keystroke.windows.template_debug.x86_64.dl
 windows.release.x86_64 = "windows/libos_keystroke.windows.template_release.x86_64.dll"
 
 [dependencies]
-linux = {
+linux.debug.x86_64 = {
+	"linux/libxcb-xinput.so.0": "",
+	"linux/libxcb-keysyms.so.1": "",
+}
+
+linux.release.x86_64 = {
 	"linux/libxcb-xinput.so.0": "",
 	"linux/libxcb-keysyms.so.1": "",
 }

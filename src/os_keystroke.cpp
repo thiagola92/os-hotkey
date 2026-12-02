@@ -43,7 +43,7 @@ Error OSKeystroke::start_listen() {
 	const char *wayland = getenv("WAYLAND_DISPLAY");
 
 	if (wayland && !x11) {
-		WARN_PRINT_ONCE("OSShortcut doesn't support native Wayland");
+		WARN_PRINT_ONCE("OSKeystroke doesn't support native Wayland");
 		return ERR_UNAVAILABLE;
 	}
 
@@ -55,7 +55,6 @@ void OSKeystroke::stop_listen() {
 	const char *wayland = getenv("WAYLAND_DISPLAY");
 
 	if (wayland && !x11) {
-		WARN_PRINT_ONCE("OSShortcut doesn't support native Wayland");
 		return;
 	}
 
@@ -67,7 +66,6 @@ InputEvent *OSKeystroke::get_event() {
 	const char *wayland = getenv("WAYLAND_DISPLAY");
 
 	if (wayland && !x11) {
-		WARN_PRINT_ONCE("OSShortcut doesn't support native Wayland");
 		return nullptr;
 	}
 
@@ -90,10 +88,10 @@ InputEvent *OSKeystroke::get_event() {
 #endif
 
 void OSKeystroke::_bind_methods() {
-	ClassDB::bind_static_method("OSKeystroke", D_METHOD("get_singleton"), &OSKeystroke::get_singleton);
-	ClassDB::bind_method(D_METHOD("start_listen"), &OSKeystroke::start_listen);
-	ClassDB::bind_method(D_METHOD("stop_listen"), &OSKeystroke::stop_listen);
-	ClassDB::bind_method(D_METHOD("get_event"), &OSKeystroke::get_event);
+	// ClassDB::bind_static_method("OSKeystroke", D_METHOD("get_singleton"), &OSKeystroke::get_singleton);
+	ClassDB::bind_static_method("OSKeystroke", D_METHOD("start_listen"), &OSKeystroke::start_listen);
+	ClassDB::bind_static_method("OSKeystroke", D_METHOD("stop_listen"), &OSKeystroke::stop_listen);
+	ClassDB::bind_static_method("OSKeystroke", D_METHOD("get_event"), &OSKeystroke::get_event);
 }
 
 OSKeystroke::OSKeystroke() {}

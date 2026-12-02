@@ -20,9 +20,9 @@ protected:
 public:
 	static OSKeystroke *get_singleton();
 
-	Error start_listen();
-	void stop_listen();
-	InputEvent *get_event();
+	static Error start_listen();
+	static void stop_listen();
+	static InputEvent *get_event();
 };
 
 } // namespace godot

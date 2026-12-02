@@ -1,6 +1,15 @@
 [gd_scene format=3 uid="uid://cdxgvm35a3bal"]
 
 [ext_resource type="Script" uid="uid://cgkbwhroxnwuc" path="res://main.gd" id="1_ig7tw"]
+[ext_resource type="Script" uid="uid://br1mt3vw8mv3h" path="res://addons/os_keystroke/os_keystroke_node.gd" id="2_0xm2m"]
 
 [node name="Main" type="Node" unique_id=584106317]
 script = ExtResource("1_ig7tw")
+
+[node name="OSKeystrokeNode" type="Control" parent="." unique_id=56250380]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+script = ExtResource("2_0xm2m")
+metadata/_custom_type_script = "uid://br1mt3vw8mv3h"
