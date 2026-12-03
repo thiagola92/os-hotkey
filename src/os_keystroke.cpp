@@ -1,4 +1,6 @@
 #include "os_keystroke.h"
+#include "godot_cpp/core/object.hpp"
+#include "godot_cpp/core/property_info.hpp"
 
 #include <stdlib.h>
 #include <godot_cpp/classes/os.hpp>
@@ -87,6 +89,8 @@ void OSKeystroke::_bind_methods() {
 	ClassDB::bind_static_method("OSKeystroke", D_METHOD("start_listen"), &OSKeystroke::start_listen);
 	ClassDB::bind_static_method("OSKeystroke", D_METHOD("stop_listen"), &OSKeystroke::stop_listen);
 	ClassDB::bind_static_method("OSKeystroke", D_METHOD("get_event"), &OSKeystroke::get_event);
+
+	ADD_SIGNAL(MethodInfo("pressed"));
 }
 
 OSKeystroke::OSKeystroke() {

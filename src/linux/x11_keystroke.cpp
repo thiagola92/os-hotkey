@@ -1,4 +1,5 @@
 #include "x11_keystroke.h"
+#include "../os_keystroke.h"
 #include "x11_keymap.h"
 
 #include <xcb/xcb.h>
@@ -88,6 +89,7 @@ InputEvent *get_x11_event() {
 
 			free(event);
 
+			OSKeystroke::get_singleton()->emit_signal("pressed");
 			return event_key;
 	}
 
