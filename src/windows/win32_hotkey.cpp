@@ -1,31 +1,27 @@
-#include "win32_keystroke.h"
+#include "win32_hotkey.h"
 #include "win32_keymap.h"
-
-#include <godot_cpp/classes/input_event_key.hpp>
-#include <list>
 
 HHOOK handle_hook;
 
 static std::list<InputEvent *> events;
 
-Error start_listen_win32() {
+void win32_enter_tree() {
 	handle_hook = SetWindowsHookEx(WH_KEYBOARD_LL, _on_event, GetModuleHandle(NULL), 0);
 
 	if (!handle_hook) {
-		return ERR_CANT_CONNECT;
+		WARN_PRINT_ONCE("OSHotkey failed to set win32 hook");
+		return;
 	}
-
-	return OK;
 }
 
-void stop_listen_win32() {
+void win32_exit_tree() {
 	if (handle_hook) {
 		UnhookWindowsHookEx(handle_hook);
 		handle_hook = nullptr;
 	}
 }
 
-InputEvent *get_win32_event() {
+void win32_process(OSHotkey *os_hotkey) {
 	MSG msg;
 
 	// Don't use GetMessage() because it will block until message arrive.
@@ -34,10 +30,8 @@ InputEvent *get_win32_event() {
 	if (events.size() > 0) {
 		InputEvent *e = events.front();
 		events.pop_front();
-		return e;
+		os_hotkey->emit_signal("pressed", e);
 	}
-
-	return nullptr;
 }
 
 LRESULT CALLBACK _on_event(int number_code, WPARAM wParam, LPARAM lParam) {

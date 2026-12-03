@@ -1,9 +1,7 @@
 #include "register_types.h"
 
-#include "godot_cpp/classes/class_db_singleton.hpp"
 #include "godot_cpp/core/class_db.hpp"
-#include "godot_cpp/core/memory.hpp"
-#include "os_keystroke.h"
+#include "os_hotkey.h"
 
 #include <gdextension_interface.h>
 #include <godot_cpp/classes/engine.hpp>
@@ -12,28 +10,18 @@
 
 using namespace godot;
 
-static OSKeystroke *os_keystroke = nullptr;
-
 void initialize_module(ModuleInitializationLevel p_level) {
 	if (p_level != MODULE_INITIALIZATION_LEVEL_SCENE) {
 		return;
 	}
 
-	ClassDB::register_class<OSKeystroke>();
-
-	os_keystroke = memnew(OSKeystroke);
-
-	Engine::get_singleton()->register_singleton("OSKeystroke", os_keystroke);
+	GDREGISTER_CLASS(OSHotkey)
 }
 
 void uninitialize_module(ModuleInitializationLevel p_level) {
 	if (p_level != MODULE_INITIALIZATION_LEVEL_SCENE) {
 		return;
 	}
-
-	Engine::get_singleton()->unregister_singleton("OSKeystroke");
-
-	memdelete(os_keystroke);
 }
 
 extern "C" {

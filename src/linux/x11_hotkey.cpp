@@ -1,28 +1,14 @@
-#include "x11_keystroke.h"
-#include "../os_keystroke.h"
+#include "x11_hotkey.h"
 #include "x11_keymap.h"
 
-#include <xcb/xcb.h>
-#include <xcb/xcb_keysyms.h>
-#include <xcb/xinput.h>
-#include <godot_cpp/classes/input_event_key.hpp>
-
 const char *xinput_name = "XInputExtension";
-
 static xcb_connection_t *connection = nullptr;
 static xcb_key_symbols_t *keysyms = nullptr;
 
-// Because xcb_input_event_mask_t doesn't work.
-// https://stackoverflow.com/questions/76575480/listening-mouse-events-with-xlib-or-xcb/76576242#comment140826112_76576242
-typedef struct Mask {
-	xcb_input_device_id_t deviceid;
-	uint16_t mask_len;
-	xcb_input_xi_event_mask_t mask;
-} Mask;
-
-Error start_listen_x11() {
+void x11_enter_tree() {
 	if (connection) {
-		return ERR_ALREADY_IN_USE;
+		WARN_PRINT_ONCE("Ignoring multiple OSHotkey per scene");
+		return;
 	}
 
 	connection = xcb_connect(NULL, NULL);
@@ -30,20 +16,20 @@ Error start_listen_x11() {
 	if (xcb_connection_has_error(connection)) {
 		xcb_disconnect(connection);
 		connection = nullptr;
-		return ERR_CANT_CONNECT;
+		WARN_PRINT_ONCE("OSHotkey could not connect to X11");
 	}
 
 	keysyms = xcb_key_symbols_alloc(connection);
 
 	if (!_is_xinput_present()) {
 		connection = nullptr;
-		return ERR_UNAVAILABLE;
+		WARN_PRINT_ONCE("OSHotkey could not detect XInput");
 	}
 
-	return _start_listen_events();
+	_request_to_listen();
 }
 
-void stop_listen_x11() {
+void x11_exit_tree() {
 	if (connection) {
 		xcb_key_symbols_free(keysyms);
 		xcb_disconnect(connection);
@@ -53,15 +39,15 @@ void stop_listen_x11() {
 	}
 }
 
-InputEvent *get_x11_event() {
+void x11_process(OSHotkey *os_hotkey) {
 	if (!connection) {
-		return nullptr;
+		return;
 	}
 
 	xcb_generic_event_t *event = xcb_poll_for_event(connection);
 
 	if (!event) {
-		return nullptr;
+		return;
 	}
 
 	uint32_t raw_keycode;
@@ -76,27 +62,24 @@ InputEvent *get_x11_event() {
 
 			event_key->set_keycode(_get_godot_keycode(keysym));
 			event_key->set_pressed(true);
+			std::free(event);
+			os_hotkey->emit_signal("pressed", event_key);
 
-			free(event);
-
-			return event_key;
+			return;
 		case XCB_INPUT_RAW_KEY_RELEASE:
 			raw_keycode = ((xcb_input_raw_key_press_event_t *)event)->detail;
 			keysym = xcb_key_symbols_get_keysym(keysyms, raw_keycode, 0);
 
 			event_key->set_keycode(_get_godot_keycode(keysym));
 			event_key->set_pressed(false);
+			std::free(event);
+			os_hotkey->emit_signal("pressed", event_key);
 
-			free(event);
-
-			OSKeystroke::get_singleton()->emit_signal("pressed");
-			return event_key;
+			return;
 	}
 
-	free(event);
+	std::free(event);
 	memdelete(event_key);
-
-	return nullptr;
 }
 
 bool _is_xinput_present() {
@@ -104,16 +87,16 @@ bool _is_xinput_present() {
 	xcb_query_extension_reply_t *reply = xcb_query_extension_reply(connection, cookie, NULL);
 
 	if (!reply || !reply->present) {
-		free(reply);
+		std::free(reply);
 		return false;
 	}
 
-	free(reply);
+	std::free(reply);
 
 	return true;
 }
 
-Error _start_listen_events() {
+void _request_to_listen() {
 	const xcb_setup_t *setup = xcb_get_setup(connection);
 	xcb_screen_iterator_t iter = xcb_setup_roots_iterator(setup);
 	xcb_screen_t *screen = iter.data;
@@ -124,13 +107,12 @@ Error _start_listen_events() {
 	xcb_generic_error_t *error = xcb_request_check(connection, cookie);
 
 	if (error) {
-		free(error);
-		return ERR_CONNECTION_ERROR;
+		std::free(error);
+		WARN_PRINT_ONCE("OSHotkey request to X11 failed");
+		return;
 	}
 
 	xcb_flush(connection);
-
-	return OK;
 }
 
 /*
