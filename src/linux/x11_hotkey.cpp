@@ -63,7 +63,11 @@ void x11_process(OSHotkey *os_hotkey) {
 			event_key->set_keycode(_get_godot_keycode(keysym));
 			event_key->set_pressed(true);
 			std::free(event);
+
 			os_hotkey->emit_signal("pressed", event_key);
+			// if (os_hotkey->events.has(event_key)) {
+			// 	os_hotkey->emit_signal("pressed", event_key);
+			// }
 
 			return;
 		case XCB_INPUT_RAW_KEY_RELEASE:
@@ -73,7 +77,11 @@ void x11_process(OSHotkey *os_hotkey) {
 			event_key->set_keycode(_get_godot_keycode(keysym));
 			event_key->set_pressed(false);
 			std::free(event);
+
 			os_hotkey->emit_signal("pressed", event_key);
+			// if (os_hotkey->events.has(event_key)) {
+			// 	os_hotkey->emit_signal("pressed", event_key);
+			// }
 
 			return;
 	}

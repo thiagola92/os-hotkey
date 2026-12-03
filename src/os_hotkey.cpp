@@ -63,7 +63,20 @@ void OSHotkey::_process(double delta) {}
 #endif
 
 void OSHotkey::_bind_methods() {
+	ClassDB::bind_method(D_METHOD("set_events", "events"), &OSHotkey::set_events);
+	ClassDB::bind_method(D_METHOD("get_events"), &OSHotkey::get_events);
+
+	ADD_PROPERTY(PropertyInfo(Variant::ARRAY, "events"), "set_events", "get_events");
+
 	ADD_SIGNAL(MethodInfo("pressed", PropertyInfo(Variant::OBJECT, "hotkey")));
+}
+
+void OSHotkey::set_events(TypedArray<InputEvent> p_events) {
+	events = p_events;
+}
+
+TypedArray<InputEvent> OSHotkey::get_events() {
+	return events;
 }
 
 OSHotkey::OSHotkey() {}
