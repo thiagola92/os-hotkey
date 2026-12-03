@@ -11,9 +11,6 @@ class OSKeystroke : public Object {
 private:
 	static OSKeystroke *singleton;
 
-	OSKeystroke();
-	~OSKeystroke();
-
 protected:
 	static void _bind_methods();
 
@@ -23,6 +20,9 @@ public:
 	static Error start_listen();
 	static void stop_listen();
 	static InputEvent *get_event();
+
+	OSKeystroke();
+	~OSKeystroke();
 };
 
 } // namespace godot

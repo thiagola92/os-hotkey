@@ -6,17 +6,13 @@
 #include <godot_cpp/core/error_macros.hpp>
 #include <godot_cpp/core/memory.hpp>
 #include <godot_cpp/core/print_string.hpp>
+#include <godot_cpp/variant/callable.hpp>
 
 using namespace godot;
 
-// https://refactoring.guru/design-patterns/singleton/cpp/example
 OSKeystroke *OSKeystroke::singleton = nullptr;
 
 OSKeystroke *OSKeystroke::get_singleton() {
-	if (singleton == nullptr) {
-		singleton = memnew(OSKeystroke);
-	}
-
 	return singleton;
 }
 
@@ -88,12 +84,15 @@ InputEvent *OSKeystroke::get_event() {
 #endif
 
 void OSKeystroke::_bind_methods() {
-	// ClassDB::bind_static_method("OSKeystroke", D_METHOD("get_singleton"), &OSKeystroke::get_singleton);
 	ClassDB::bind_static_method("OSKeystroke", D_METHOD("start_listen"), &OSKeystroke::start_listen);
 	ClassDB::bind_static_method("OSKeystroke", D_METHOD("stop_listen"), &OSKeystroke::stop_listen);
 	ClassDB::bind_static_method("OSKeystroke", D_METHOD("get_event"), &OSKeystroke::get_event);
 }
 
-OSKeystroke::OSKeystroke() {}
+OSKeystroke::OSKeystroke() {
+	singleton = this;
+}
 
-OSKeystroke::~OSKeystroke() {}
+OSKeystroke::~OSKeystroke() {
+	singleton = nullptr;
+}

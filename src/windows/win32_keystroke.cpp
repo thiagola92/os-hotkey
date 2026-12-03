@@ -6,7 +6,7 @@
 
 HHOOK handle_hook;
 
-std::list<InputEvent *> events;
+static std::list<InputEvent *> events;
 
 Error start_listen_win32() {
 	handle_hook = SetWindowsHookEx(WH_KEYBOARD_LL, _on_event, GetModuleHandle(NULL), 0);

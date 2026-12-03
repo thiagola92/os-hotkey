@@ -8,8 +8,8 @@
 
 const char *xinput_name = "XInputExtension";
 
-xcb_connection_t *connection = nullptr;
-xcb_key_symbols_t *keysyms = nullptr;
+static xcb_connection_t *connection = nullptr;
+static xcb_key_symbols_t *keysyms = nullptr;
 
 // Because xcb_input_event_mask_t doesn't work.
 // https://stackoverflow.com/questions/76575480/listening-mouse-events-with-xlib-or-xcb/76576242#comment140826112_76576242
