@@ -1,4 +1,8 @@
 #include "x11_hotkey.h"
+#include "godot_cpp/classes/object.hpp"
+#include "godot_cpp/core/binder_common.hpp"
+#include "godot_cpp/core/print_string.hpp"
+#include "godot_cpp/variant/variant.hpp"
 #include "x11_keymap.h"
 
 const char *xinput_name = "XInputExtension";
@@ -64,12 +68,13 @@ void x11_process(OSHotkey *os_hotkey) {
 			event_key->set_pressed(true);
 			std::free(event);
 
-			os_hotkey->emit_signal("pressed", event_key);
-			// if (os_hotkey->events.has(event_key)) {
-			// 	os_hotkey->emit_signal("pressed", event_key);
-			// }
+			if (os_hotkey->has(event_key)) {
+				os_hotkey->emit_signal("activated", event_key);
+			} else {
+				memdelete(event_key);
+			}
 
-			return;
+			break;
 		case XCB_INPUT_RAW_KEY_RELEASE:
 			raw_keycode = ((xcb_input_raw_key_press_event_t *)event)->detail;
 			keysym = xcb_key_symbols_get_keysym(keysyms, raw_keycode, 0);
@@ -78,20 +83,23 @@ void x11_process(OSHotkey *os_hotkey) {
 			event_key->set_pressed(false);
 			std::free(event);
 
-			os_hotkey->emit_signal("pressed", event_key);
-			// if (os_hotkey->events.has(event_key)) {
-			// 	os_hotkey->emit_signal("pressed", event_key);
-			// }
+			if (os_hotkey->has(event_key)) {
+				os_hotkey->emit_signal("activated", event_key);
+			} else {
+				memdelete(event_key);
+			}
 
-			return;
+			break;
+		default:
+			std::free(event);
+			memdelete(event_key);
+			break;
 	}
-
-	std::free(event);
-	memdelete(event_key);
 }
 
 bool _is_xinput_present() {
-	xcb_query_extension_cookie_t cookie = xcb_query_extension(connection, strlen(xinput_name), xinput_name);
+	xcb_query_extension_cookie_t cookie =
+			xcb_query_extension(connection, strlen(xinput_name), xinput_name);
 	xcb_query_extension_reply_t *reply = xcb_query_extension_reply(connection, cookie, NULL);
 
 	if (!reply || !reply->present) {
@@ -109,9 +117,11 @@ void _request_to_listen() {
 	xcb_screen_iterator_t iter = xcb_setup_roots_iterator(setup);
 	xcb_screen_t *screen = iter.data;
 	xcb_input_xi_event_mask_t events =
-			(xcb_input_xi_event_mask_t)(XCB_INPUT_XI_EVENT_MASK_RAW_KEY_PRESS | XCB_INPUT_XI_EVENT_MASK_RAW_KEY_RELEASE);
+			(xcb_input_xi_event_mask_t)(XCB_INPUT_XI_EVENT_MASK_RAW_KEY_PRESS |
+					XCB_INPUT_XI_EVENT_MASK_RAW_KEY_RELEASE);
 	Mask mask = { XCB_INPUT_DEVICE_ALL_MASTER, 1, events };
-	xcb_void_cookie_t cookie = xcb_input_xi_select_events(connection, screen->root, 1, (const xcb_input_event_mask_t *)&mask);
+	xcb_void_cookie_t cookie = xcb_input_xi_select_events(
+			connection, screen->root, 1, (const xcb_input_event_mask_t *)&mask);
 	xcb_generic_error_t *error = xcb_request_check(connection, cookie);
 
 	if (error) {

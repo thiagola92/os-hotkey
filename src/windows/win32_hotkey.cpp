@@ -30,7 +30,7 @@ void win32_process(OSHotkey *os_hotkey) {
 	if (events.size() > 0) {
 		InputEvent *e = events.front();
 		events.pop_front();
-		os_hotkey->emit_signal("pressed", e);
+		os_hotkey->emit_signal("activated", e);
 	}
 }
 

@@ -18,5 +18,14 @@ grow_vertical = 0
 offset_right = 68.5
 offset_bottom = 31.0
 
-[connection signal="pressed" from="OSHotkey" to="." method="_on_os_hotkey_pressed"]
+[node name="Button" type="Button" parent="." unique_id=1760064695]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -8.0
+offset_bottom = 8.0
+grow_horizontal = 0
+text = "Unfocus"
+
+[connection signal="activated" from="OSHotkey" to="." method="_on_os_hotkey_activated"]
 [connection signal="gui_input" from="LineEdit" to="." method="_on_line_edit_gui_input"]

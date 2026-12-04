@@ -12,11 +12,11 @@
 #define XK_LATIN1
 #define XK_XKB_KEYS
 
-#include <unordered_map>
 #include <X11/XF86keysym.h>
 #include <X11/keysymdef.h>
-#include <godot_cpp/godot.hpp>
 #include <godot_cpp/classes/global_constants.hpp>
+#include <godot_cpp/godot.hpp>
+#include <unordered_map>
 
 using namespace godot;
 
