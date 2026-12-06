@@ -1,11 +1,17 @@
 #include "win32_hotkey.h"
+#include "godot_cpp/core/memory.hpp"
 #include "win32_keymap.h"
 
 HHOOK handle_hook;
 
-static std::list<InputEvent *> events;
+static std::list<InputEventKey *> events;
 
 void win32_enter_tree() {
+    if (handle_hook) {
+		WARN_PRINT_ONCE("Ignoring multiple OSHotkey per scene");
+		return;
+	}
+
 	handle_hook = SetWindowsHookEx(WH_KEYBOARD_LL, _on_event, GetModuleHandle(NULL), 0);
 
 	if (!handle_hook) {
@@ -22,15 +28,24 @@ void win32_exit_tree() {
 }
 
 void win32_process(OSHotkey *os_hotkey) {
+    if (!handle_hook) {
+        return;
+	}
+
 	MSG msg;
 
 	// Don't use GetMessage() because it will block until message arrive.
 	PeekMessage(&msg, NULL, 0, 0, PM_REMOVE);
 
 	if (events.size() > 0) {
-		InputEvent *e = events.front();
+		InputEventKey *event_key = events.front();
 		events.pop_front();
-		os_hotkey->emit_signal("activated", e);
+
+		if (os_hotkey->has(event_key)) {
+		    os_hotkey->emit_signal("activated", event_key);
+		} else {
+		    memdelete(event_key);
+		}
 	}
 }
 
