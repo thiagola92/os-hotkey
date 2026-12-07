@@ -1,13 +1,14 @@
 #include "win32_hotkey.h"
+
 #include "godot_cpp/core/memory.hpp"
 #include "win32_keymap.h"
 
 HHOOK handle_hook;
 
-static std::list<InputEventKey *> events;
+static std::list<InputEventKey*> events;
 
 void win32_enter_tree() {
-    if (handle_hook) {
+	if (handle_hook) {
 		WARN_PRINT_ONCE("Ignoring multiple OSHotkey per scene");
 		return;
 	}
@@ -27,9 +28,9 @@ void win32_exit_tree() {
 	}
 }
 
-void win32_process(OSHotkey *os_hotkey) {
-    if (!handle_hook) {
-        return;
+void win32_process(OSHotkey* os_hotkey) {
+	if (!handle_hook) {
+		return;
 	}
 
 	MSG msg;
@@ -38,21 +39,21 @@ void win32_process(OSHotkey *os_hotkey) {
 	PeekMessage(&msg, NULL, 0, 0, PM_REMOVE);
 
 	if (events.size() > 0) {
-		InputEventKey *event_key = events.front();
+		InputEventKey* event_key = events.front();
 		events.pop_front();
 
 		if (os_hotkey->has(event_key)) {
-		    os_hotkey->emit_signal("activated", event_key);
+			os_hotkey->emit_signal("activated", event_key);
 		} else {
-		    memdelete(event_key);
+			memdelete(event_key);
 		}
 	}
 }
 
 LRESULT CALLBACK _on_event(int number_code, WPARAM wParam, LPARAM lParam) {
 	if (number_code == HC_ACTION) {
-		KBDLLHOOKSTRUCT *keyboard_event = (KBDLLHOOKSTRUCT *)lParam;
-		InputEventKey *event_key = memnew(InputEventKey);
+		KBDLLHOOKSTRUCT* keyboard_event = (KBDLLHOOKSTRUCT*)lParam;
+		InputEventKey* event_key = memnew(InputEventKey);
 
 		event_key->set_keycode(_get_godot_keycode(keyboard_event->vkCode));
 		event_key->set_pressed((wParam == WM_KEYDOWN || wParam == WM_SYSKEYDOWN));

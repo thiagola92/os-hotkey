@@ -1,15 +1,16 @@
 #ifndef X11HOTKEY_H
 #define X11HOTKEY_H
 
+#include "../os_hotkey.h"
+
 #include <stdlib.h>
 #include <xcb/xcb.h>
 #include <xcb/xcb_keysyms.h>
 #include <xcb/xinput.h>
+
 #include <godot_cpp/classes/control.hpp>
 #include <godot_cpp/classes/input_event.hpp>
 #include <godot_cpp/classes/input_event_key.hpp>
-
-#include "../os_hotkey.h"
 
 using namespace godot;
 
@@ -23,7 +24,7 @@ typedef struct Mask {
 
 void x11_enter_tree();
 void x11_exit_tree();
-void x11_process(OSHotkey *os_hotkey);
+void x11_process(OSHotkey* os_hotkey);
 bool _is_xinput_present();
 void _request_to_listen();
 Key _get_godot_keycode(xcb_keysym_t keysym);

@@ -1,13 +1,14 @@
 #include "x11_hotkey.h"
+
 #include "godot_cpp/classes/object.hpp"
 #include "godot_cpp/core/binder_common.hpp"
 #include "godot_cpp/core/print_string.hpp"
 #include "godot_cpp/variant/variant.hpp"
 #include "x11_keymap.h"
 
-const char *xinput_name = "XInputExtension";
-static xcb_connection_t *connection = nullptr;
-static xcb_key_symbols_t *keysyms = nullptr;
+const char* xinput_name = "XInputExtension";
+static xcb_connection_t* connection = nullptr;
+static xcb_key_symbols_t* keysyms = nullptr;
 
 void x11_enter_tree() {
 	if (connection) {
@@ -43,12 +44,12 @@ void x11_exit_tree() {
 	}
 }
 
-void x11_process(OSHotkey *os_hotkey) {
+void x11_process(OSHotkey* os_hotkey) {
 	if (!connection) {
 		return;
 	}
 
-	xcb_generic_event_t *event = xcb_poll_for_event(connection);
+	xcb_generic_event_t* event = xcb_poll_for_event(connection);
 
 	if (!event) {
 		return;
@@ -56,12 +57,12 @@ void x11_process(OSHotkey *os_hotkey) {
 
 	uint32_t raw_keycode;
 	xcb_keysym_t keysym;
-	xcb_ge_generic_event_t *generic_event = (xcb_ge_generic_event_t *)event;
-	InputEventKey *event_key = memnew(InputEventKey);
+	xcb_ge_generic_event_t* generic_event = (xcb_ge_generic_event_t*)event;
+	InputEventKey* event_key = memnew(InputEventKey);
 
 	switch (generic_event->event_type) {
 		case XCB_INPUT_RAW_KEY_PRESS:
-			raw_keycode = ((xcb_input_raw_key_press_event_t *)event)->detail;
+			raw_keycode = ((xcb_input_raw_key_press_event_t*)event)->detail;
 			keysym = xcb_key_symbols_get_keysym(keysyms, raw_keycode, 0);
 
 			event_key->set_keycode(_get_godot_keycode(keysym));
@@ -76,7 +77,7 @@ void x11_process(OSHotkey *os_hotkey) {
 
 			break;
 		case XCB_INPUT_RAW_KEY_RELEASE:
-			raw_keycode = ((xcb_input_raw_key_press_event_t *)event)->detail;
+			raw_keycode = ((xcb_input_raw_key_press_event_t*)event)->detail;
 			keysym = xcb_key_symbols_get_keysym(keysyms, raw_keycode, 0);
 
 			event_key->set_keycode(_get_godot_keycode(keysym));
@@ -99,8 +100,8 @@ void x11_process(OSHotkey *os_hotkey) {
 
 bool _is_xinput_present() {
 	xcb_query_extension_cookie_t cookie =
-			xcb_query_extension(connection, strlen(xinput_name), xinput_name);
-	xcb_query_extension_reply_t *reply = xcb_query_extension_reply(connection, cookie, NULL);
+		xcb_query_extension(connection, strlen(xinput_name), xinput_name);
+	xcb_query_extension_reply_t* reply = xcb_query_extension_reply(connection, cookie, NULL);
 
 	if (!reply || !reply->present) {
 		std::free(reply);
@@ -113,16 +114,17 @@ bool _is_xinput_present() {
 }
 
 void _request_to_listen() {
-	const xcb_setup_t *setup = xcb_get_setup(connection);
+	const xcb_setup_t* setup = xcb_get_setup(connection);
 	xcb_screen_iterator_t iter = xcb_setup_roots_iterator(setup);
-	xcb_screen_t *screen = iter.data;
+	xcb_screen_t* screen = iter.data;
 	xcb_input_xi_event_mask_t events =
-			(xcb_input_xi_event_mask_t)(XCB_INPUT_XI_EVENT_MASK_RAW_KEY_PRESS |
-					XCB_INPUT_XI_EVENT_MASK_RAW_KEY_RELEASE);
-	Mask mask = { XCB_INPUT_DEVICE_ALL_MASTER, 1, events };
+		(xcb_input_xi_event_mask_t)(XCB_INPUT_XI_EVENT_MASK_RAW_KEY_PRESS |
+			XCB_INPUT_XI_EVENT_MASK_RAW_KEY_RELEASE);
+	Mask mask = {XCB_INPUT_DEVICE_ALL_MASTER, 1, events};
 	xcb_void_cookie_t cookie = xcb_input_xi_select_events(
-			connection, screen->root, 1, (const xcb_input_event_mask_t *)&mask);
-	xcb_generic_error_t *error = xcb_request_check(connection, cookie);
+		connection, screen->root, 1, (const xcb_input_event_mask_t*)&mask
+	);
+	xcb_generic_error_t* error = xcb_request_check(connection, cookie);
 
 	if (error) {
 		std::free(error);

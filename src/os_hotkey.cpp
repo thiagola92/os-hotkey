@@ -1,4 +1,7 @@
+#include "os_hotkey.h"
+
 #include <stdlib.h>
+
 #include <godot_cpp/classes/engine.hpp>
 #include <godot_cpp/classes/input_event_key.hpp>
 #include <godot_cpp/classes/os.hpp>
@@ -9,8 +12,6 @@
 #include <godot_cpp/core/print_string.hpp>
 #include <godot_cpp/core/property_info.hpp>
 #include <godot_cpp/variant/callable.hpp>
-
-#include "os_hotkey.h"
 
 using namespace godot;
 
@@ -38,8 +39,8 @@ void OSHotkey::_process(double delta) {
 		return;
 	}
 
-	const char *x11 = getenv("DISPLAY");
-	const char *wayland = getenv("WAYLAND_DISPLAY");
+	const char* x11 = getenv("DISPLAY");
+	const char* wayland = getenv("WAYLAND_DISPLAY");
 
 	if (wayland && !x11) {
 		WARN_PRINT_ONCE("OSHotkey doesn't support native Wayland");
@@ -100,9 +101,9 @@ TypedArray<InputEvent> OSHotkey::get_events() {
 	return events;
 }
 
-bool OSHotkey::has(InputEventKey *p_e) {
+bool OSHotkey::has(InputEventKey* p_e) {
 	for (int i = 0; i < events.size(); i++) {
-		InputEventKey *e = Object::cast_to<InputEventKey>(events[i]);
+		InputEventKey* e = Object::cast_to<InputEventKey>(events[i]);
 
 		if (keys_match(e, p_e)) {
 			return true;
@@ -112,14 +113,8 @@ bool OSHotkey::has(InputEventKey *p_e) {
 	return false;
 }
 
-bool OSHotkey::keys_match(InputEventKey *e1, InputEventKey *e2) {
-	return ((e1->is_pressed() == e2->is_pressed()) &&
-			(e1->is_command_or_control_pressed() == e2->is_command_or_control_pressed()) &&
-			(e1->is_alt_pressed() == e2->is_alt_pressed()) &&
-			(e1->is_shift_pressed() == e2->is_shift_pressed()) &&
-			(e1->is_ctrl_pressed() == e2->is_ctrl_pressed()) &&
-			(e1->is_meta_pressed() == e2->is_meta_pressed()) &&
-			(e1->get_keycode() == e2->get_keycode()));
+bool OSHotkey::keys_match(InputEventKey* e1, InputEventKey* e2) {
+	return ((e1->is_pressed() == e2->is_pressed()) && (e1->is_command_or_control_pressed() == e2->is_command_or_control_pressed()) && (e1->is_alt_pressed() == e2->is_alt_pressed()) && (e1->is_shift_pressed() == e2->is_shift_pressed()) && (e1->is_ctrl_pressed() == e2->is_ctrl_pressed()) && (e1->is_meta_pressed() == e2->is_meta_pressed()) && (e1->get_keycode() == e2->get_keycode()));
 }
 
 void OSHotkey::_bind_methods() {
